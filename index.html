@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>El Point — Fast Food</title>
+    <meta name="description" content="Menú digital y pedidos de El Point — Fast Food (@elpoint_fastfood.ve).">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    },
+                    colors: {
+                        pointBg: '#07090e',
+                        pointBlue: '#2563eb',
+                        pointGlow: '#3b82f6'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #07090e;
+            color: #f8fafc;
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.16) 0%, transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(59, 130, 246, 0.12) 0%, transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(29, 78, 216, 0.10) 0%, transparent 45%);
+            background-attachment: fixed;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(12, 18, 32, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.85);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(59, 130, 246, 0.45);
+        }
+
+        .glass-modal {
+            background: rgba(9, 13, 24, 0.96);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(59, 130, 246, 0.35);
+            box-shadow: 0 -10px 40px rgba(37, 99, 235, 0.2);
+        }
+
+        .neon-btn {
+            background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+            box-shadow: 0 4px 18px rgba(37, 99, 235, 0.45);
+        }
+
+        .neon-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 6px 24px rgba(59, 130, 246, 0.6);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .custom-checkbox:checked + div {
+            border-color: #3b82f6;
+            background: rgba(37, 99, 235, 0.18);
+        }
+        .custom-checkbox:checked + div .check-icon {
+            background-color: #2563eb;
+            border-color: #60a5fa;
+            color: #ffffff;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden pointer-events-none">
+        <div class="bg-slate-900/95 border border-blue-500/50 text-white text-sm font-semibold px-4 py-2.5 rounded-full shadow-lg shadow-blue-900/40 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+            <span id="toast-message">Producto agregado</span>
+        </div>
+    </div>
+
+    <!-- Header Principal -->
+    <header class="sticky top-0 z-30 bg-[#07090e]/85 backdrop-blur-xl border-b border-blue-500/15">
+        <div class="max-w-3xl mx-auto px-4 py-3.5">
+            <div class="flex items-center justify-between gap-3">
+                <!-- Espacio Circular Negro Puro para img/logo.jpg (SIN SVG de logo) -->
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-[#000000] border-2 border-blue-500/70 shadow-lg shadow-blue-900/40 flex items-center justify-center overflow-hidden shrink-0">
+                        <img
+                            id="header-logo-img"
+                            src="img/logo.jpg"
+                            alt="El Point — Fast Food"
+                            class="w-full h-full object-cover"
+                            onerror="this.classList.add('hidden'); document.getElementById('logo-placeholder').classList.remove('hidden');"
+                        >
+                        <!-- Placeholder minimalista limpio si img/logo.jpg aún no existe -->
+                        <div id="logo-placeholder" class="hidden w-full h-full flex items-center justify-center bg-[#000000] p-2 text-center select-none">
+                            <span class="text-[11px] font-mono text-blue-300/90 leading-tight">img/logo.jpg</span>
+                        </div>
+                    </div>
+
+                    <div class="min-w-0">
+                        <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white leading-tight truncate">
+                            El Point <span class="text-blue-400 font-semibold">— Fast Food</span>
+                        </h1>
+
+                        <div class="flex items-center flex-wrap gap-1.5 mt-2">
+                            <!-- Badge Estado Abierto / Cerrado -->
+                            <span id="status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <span id="status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span id="status-text">Abierto</span>
+                            </span>
+
+                            <!-- Badge Tasa BCV (Solo lectura / bloqueado) -->
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30" title="Tasa oficial BCV de solo lectura">
+                                <span>Tasa BCV:</span>
+                                <span id="bcv-rate-display" class="text-white">Bs. 50,00</span>
+                            </span>
+                        </div>
+
+                        <!-- Botón a Instagram en móvil/desktop -->
+                        <div class="mt-2">
+                            <a
+                                href="https://www.instagram.com/elpoint_fastfood.ve/"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Instagram @elpoint_fastfood.ve"
+                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-blue-500/30 text-slate-200 hover:text-white hover:border-blue-400 transition text-xs font-semibold"
+                            >
+                                <svg class="w-3.5 h-3.5 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                                </svg>
+                                <span>@elpoint_fastfood.ve</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de filtros por categoría -->
+        <nav class="max-w-3xl mx-auto px-4 pb-3 pt-1 flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Categorías del menú">
+            <button data-category="Todos" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-blue-400 bg-blue-600/25 text-white shadow-sm shadow-blue-900/50">
+                Todos
+            </button>
+            <button data-category="Food" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-blue-500/20 bg-slate-900/60 text-slate-300 hover:text-white hover:border-blue-500/40">
+                Food
+            </button>
+            <button data-category="Promos" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-blue-500/20 bg-slate-900/60 text-slate-300 hover:text-white hover:border-blue-500/40">
+                Promos
+            </button>
+            <button data-category="Drinks" class="filter-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-blue-500/20 bg-slate-900/60 text-slate-300 hover:text-white hover:border-blue-500/40">
+                Drinks
+            </button>
+        </nav>
+    </header>
+
+    <!-- Contenido Principal: Menú -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 pb-32">
+        <div id="menu-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Las tarjetas se renderizan dinámicamente con JavaScript -->
+        </div>
+    </main>
+
+    <!-- Barra Flotante Inferior del Carrito -->
+    <div id="cart-bar" class="fixed bottom-4 left-0 right-0 z-40 px-4 hidden">
+        <div class="max-w-3xl mx-auto">
+            <button
+                type="button"
+                onclick="openCartModal()"
+                class="w-full neon-btn rounded-2xl px-4 py-3.5 flex items-center justify-between text-white transition active:scale-[0.99]"
+            >
+                <div class="flex items-center gap-3">
+                    <span id="cart-count-badge" class="w-8 h-8 rounded-xl bg-black/30 border border-white/25 flex items-center justify-center text-sm font-black">
+                        0
+                    </span>
+                    <div class="text-left">
+                        <p class="text-sm font-extrabold leading-tight">Ver pedido</p>
+                        <p class="text-[11px] text-blue-100 leading-tight">Toca para finalizar</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p id="cart-bar-usd" class="text-base font-black leading-tight">$0.00</p>
+                    <p id="cart-bar-bs" class="text-[11px] font-semibold text-blue-100 leading-tight">Bs. 0,00</p>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="border-t border-blue-500/15 bg-[#05070b] py-8 px-4 mt-auto">
+        <div class="max-w-3xl mx-auto text-center space-y-4">
+            <p class="text-sm font-bold text-white tracking-wide">El Point — Fast Food</p>
+
+            <div class="flex items-center justify-center flex-wrap gap-3">
+                <a
+                    href="https://www.instagram.com/elpoint_fastfood.ve/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-blue-500/25 text-slate-200 hover:text-white hover:border-blue-400 transition text-xs font-semibold"
+                >
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                    </svg>
+                    @elpoint_fastfood.ve
+                </a>
+
+                <button
+                    type="button"
+                    onclick="openWhatsAppChat()"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-slate-200 hover:text-white hover:border-emerald-400 transition text-xs font-semibold"
+                >
+                    <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.41ZM12.06 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.85-9.91 9.85Z"/>
+                    </svg>
+                    +1 (878) 230-3905
+                </button>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800/80">
+                <p class="text-[11px] text-slate-400">
+                    Desarrollado por <a href="https://www.instagram.com/nfctap.ve/" target="_blank" rel="noopener noreferrer" class="text-blue-400 font-semibold hover:text-blue-300 transition">NFCtap (@nfctap.ve)</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de Personalización -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/75 backdrop-blur-sm animate-fade-in" onclick="closeCustomModal()"></div>
+        <div class="absolute bottom-0 left-0 right-0 max-w-lg mx-auto glass-modal rounded-t-3xl max-h-[88vh] flex flex-col animate-slide-up">
+            <!-- Header Modal -->
+            <div class="px-5 pt-5 pb-3.5 border-b border-blue-500/20 flex items-start justify-between gap-3 shrink-0">
+                <div>
+                    <p id="modal-subtitle" class="text-[11px] font-bold uppercase tracking-wider text-blue-400">Personaliza tu orden</p>
+                    <h2 id="modal-title" class="text-lg font-extrabold text-white leading-snug mt-0.5">Producto</h2>
+                </div>
+                <button type="button" onclick="closeCustomModal()" class="w-9 h-9 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Cerrar">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Cuerpo del Modal -->
+            <div id="modal-body" class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Se llena dinámicamente -->
+            </div>
+
+            <!-- Footer del Modal -->
+            <div class="p-4 border-t border-blue-500/20 bg-[#070b14]/95 shrink-0">
+                <button type="button" id="modal-add-btn" onclick="confirmCustomAdd()" class="w-full neon-btn text-white font-extrabold text-sm py-3.5 px-5 rounded-2xl transition active:scale-[0.99]">
+                    Agregar al pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel Deslizable del Carrito / Checkout -->
+    <div id="cart-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/75 backdrop-blur-sm animate-fade-in" onclick="closeCartModal()"></div>
+        <div class="absolute bottom-0 left-0 right-0 max-w-lg mx-auto glass-modal rounded-t-3xl max-h-[92vh] flex flex-col animate-slide-up">
+            <!-- Header Carrito -->
+            <div class="px-5 pt-5 pb-3.5 border-b border-blue-500/20 flex items-center justify-between gap-3 shrink-0">
+                <div>
+                    <h2 class="text-xl font-black text-white leading-tight">Tu Pedido</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Revisa los detalles antes de enviar a WhatsApp</p>
+                </div>
+                <button type="button" onclick="closeCartModal()" class="w-9 h-9 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center shrink-0" aria-label="Cerrar">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Contenido Carrito -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Lista de productos -->
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-400 mb-3">Productos</h3>
+                    <div id="cart-items-container" class="space-y-2.5">
+                        <!-- Render dinámico -->
+                    </div>
+                </div>
+
+                <!-- Opción de Entrega -->
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-400 mb-2.5">Opción de entrega</h3>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" id="delivery-pickup-btn" onclick="setDeliveryType('pickup')" class="p-3 rounded-2xl border text-left transition border-blue-500 bg-blue-600/20 text-white">
+                            <p class="text-xs font-extrabold">Retiro en local</p>
+                            <p class="text-[11px] text-blue-200 mt-0.5">$0.00</p>
+                        </button>
+                        <button type="button" id="delivery-home-btn" onclick="setDeliveryType('delivery')" class="p-3 rounded-2xl border text-left transition border-slate-700 bg-slate-900/70 text-slate-300">
+                            <p class="text-xs font-extrabold">Delivery</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">$1.50</p>
+                        </button>
+                    </div>
+                    <div id="address-wrapper" class="mt-3 hidden">
+                        <label for="customer-address" class="block text-xs font-semibold text-slate-300 mb-1">Dirección de entrega</label>
+                        <input
+                            id="customer-address"
+                            type="text"
+                            placeholder="Ej: Av. Principal, casa #12, punto de referencia..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                        >
+                    </div>
+                </div>
+
+                <!-- Método de Pago -->
+                <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-400 mb-2.5">Método de pago</h3>
+                    <div class="space-y-2">
+                        <button type="button" data-payment="Pago Móvil (Bs)" onclick="setPaymentMethod(this.dataset.payment)" class="payment-btn w-full p-3 rounded-xl border text-left text-xs font-bold transition border-blue-500 bg-blue-600/20 text-white">
+                            Pago Móvil (Bs)
+                        </button>
+                        <button type="button" data-payment="Efectivo ($)" onclick="setPaymentMethod(this.dataset.payment)" class="payment-btn w-full p-3 rounded-xl border text-left text-xs font-bold transition border-slate-700 bg-slate-900/70 text-slate-300">
+                            Efectivo ($)
+                        </button>
+                        <button type="button" data-payment="Mixto / Divisas" onclick="setPaymentMethod(this.dataset.payment)" class="payment-btn w-full p-3 rounded-xl border text-left text-xs font-bold transition border-slate-700 bg-slate-900/70 text-slate-300">
+                            Mixto / Divisas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Datos del cliente -->
+                <div class="space-y-3">
+                    <div>
+                        <label for="customer-name" class="block text-xs font-semibold text-slate-300 mb-1">Tu nombre</label>
+                        <input
+                            id="customer-name"
+                            type="text"
+                            placeholder="Ej: Carlos Pérez"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                        >
+                    </div>
+                    <div>
+                        <label for="customer-phone" class="block text-xs font-semibold text-slate-300 mb-1">Número de teléfono</label>
+                        <input
+                            id="customer-phone"
+                            type="tel"
+                            placeholder="Ej: 0414-1234567"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                        >
+                    </div>
+                    <div>
+                        <label for="order-notes" class="block text-xs font-semibold text-slate-300 mb-1">Notas adicionales (opcional)</label>
+                        <textarea
+                            id="order-notes"
+                            rows="2"
+                            placeholder="Ej: Sin servilletas, tocar el timbre, etc."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500 resize-none"
+                        ></textarea>
+                    </div>
+                </div>
+
+                <!-- Resumen de Totales -->
+                <div class="rounded-2xl bg-slate-900/90 border border-blue-500/20 p-4 space-y-2 text-sm">
+                    <div class="flex justify-between text-slate-300">
+                        <span>Subtotal</span>
+                        <span id="summary-subtotal" class="font-semibold text-white">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-slate-300">
+                        <span>Delivery</span>
+                        <span id="summary-delivery" class="font-semibold text-white">$0.00</span>
+                    </div>
+                    <div class="border-t border-slate-800 pt-2 flex justify-between items-baseline">
+                        <span class="font-extrabold text-white">Total USD</span>
+                        <span id="summary-total-usd" class="text-lg font-black text-blue-400">$0.00</span>
+                    </div>
+                    <div class="flex justify-between items-baseline text-xs">
+                        <span class="text-slate-400">Total Bs (Tasa BCV)</span>
+                        <span id="summary-total-bs" class="font-bold text-slate-200">Bs. 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón único de enviar pedido por WhatsApp -->
+            <div class="p-4 border-t border-blue-500/20 bg-[#070b14]/95 shrink-0">
+                <button
+                    type="button"
+                    onclick="sendOrderViaWhatsApp()"
+                    class="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-black text-sm flex items-center justify-center gap-2.5 shadow-lg shadow-emerald-900/40 transition"
+                >
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .11 5.36.11 11.95c0 2.1.55 4.16 1.6 5.97L0 24l6.26-1.64a11.9 11.9 0 0 0 5.8 1.48h.01c6.59 0 11.95-5.36 11.95-11.95 0-3.19-1.24-6.19-3.5-8.41ZM12.06 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.71.97.99-3.62-.23-.37a9.85 9.85 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.85-9.91 9.85Z"/>
+                    </svg>
+                    Enviar pedido por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================
+        // CONFIGURACIÓN PRINCIPAL
+        // ============================
+        const PHONE = "18782303905";
+        const TASA_BCV_FALLBACK = 50.00;
+        let currentBcvRate = TASA_BCV_FALLBACK;
+        const DELIVERY_FEE = 1.50;
+
+        // Únicamente Kolita y Negro
+        const SODA_FLAVORS = ["Kolita", "Negro"];
+
+        // Menú exacto de 9 productos
+        const MENU_ITEMS = [
+            // Food
+            {
+                id: "cheese-burguer",
+                category: "Food",
+                name: "Cheese Burguer",
+                price: 6.00,
+                description: "Pan brioche, 200gr de carne, lechuga, tomate, cebolla, queso cheddar y tocineta.",
+                image: "img/cheese-burguer.jpg",
+                type: "custom-single",
+                ingredients: ["Lechuga", "Tomate", "Cebolla", "Queso cheddar", "Tocineta"],
+                allowNote: true,
+                buttonLabel: "Personalizar y agregar"
+            },
+            {
+                id: "perro-caliente",
+                category: "Food",
+                name: "Perro Caliente",
+                price: 1.60,
+                description: "Pan panini, salchicha, papitas cabello de ángel, cebolla, lechuga, queso parmesano.",
+                image: "img/perro-caliente.jpg",
+                type: "custom-single",
+                ingredients: ["Salchicha", "Papitas cabello de ángel", "Cebolla", "Lechuga", "Queso parmesano"],
+                allowNote: true,
+                buttonLabel: "Personalizar y agregar"
+            },
+            {
+                id: "pepito-mixto",
+                category: "Food",
+                name: "Pepito Mixto",
+                price: 8.00,
+                description: "Pan de 30cm, 300gr de proteína, papitas cabello de ángel, queso parmesano y queso amarillo.",
+                image: "img/pepito-mixto.jpg",
+                type: "custom-single",
+                ingredients: ["Papitas cabello de ángel", "Queso parmesano", "Queso amarillo"],
+                allowNote: true,
+                buttonLabel: "Personalizar y agregar"
+            },
+            {
+                id: "pepito-tradicional",
+                category: "Food",
+                name: "Pepito Tradicional",
+                price: 8.00,
+                description: "Pan de 30cm, 300gr de proteína, papitas cabello de ángel, queso parmesano y queso amarillo.",
+                image: "img/pepito-tradicional.jpg",
+                type: "custom-single",
+                ingredients: ["Papitas cabello de ángel", "Queso parmesano", "Queso amarillo"],
+                allowNote: true,
+                buttonLabel: "Personalizar y agregar"
+            },
+
+            // Promos
+            {
+                id: "promo-hamburguesas",
+                category: "Promos",
+                name: "2 Hamburguesas Cheese Burguer",
+                price: 13.50,
+                description: "Incluye Glup 1LT.",
+                image: "img/promo-hamburguesas.jpg",
+                type: "custom-combo",
+                unitLabel: "Hamburguesa",
+                unitCount: 2,
+                ingredients: ["Lechuga", "Tomate", "Cebolla", "Queso cheddar", "Tocineta"],
+                hasSoda: true,
+                allowNote: true,
+                buttonLabel: "Personalizar y agregar"
+            },
+            {
+                id: "promo-pepitos",
+                category: "Promos",
+                name: "2 Pepitos Tradicionales",
+                price: 16.00,
+                description: "Incluye Glup 1LT.",
+                image: "img/promo-pepitos.jpg",
+                type: "custom-combo",
+                unitLabel: "Pepito",
+                unitCount: 2,
+                ingredients: ["Papitas cabello de ángel", "Queso parmesano", "Queso amarillo"],
+                hasSoda: true,
+                allowNote: true,
+                buttonLabel: "Personalizar y agregar"
+            },
+
+            // Drinks (sin nota opcional en ninguna bebida)
+            {
+                id: "cocacola",
+                category: "Drinks",
+                name: "Coca-Cola (1.5LT)",
+                price: 2.50,
+                description: "Refresco Coca-Cola de 1.5 litros.",
+                image: "img/cocacola.jpg",
+                type: "direct",
+                allowNote: false,
+                buttonLabel: "Agregar"
+            },
+            {
+                id: "glup",
+                category: "Drinks",
+                name: "Glup (1LT)",
+                price: 2.00,
+                description: "Refresco Glup de 1 litro.",
+                image: "img/glup.jpg",
+                type: "flavor-only",
+                hasSoda: true,
+                allowNote: false,
+                buttonLabel: "Elegir sabor y agregar"
+            },
+            {
+                id: "agua",
+                category: "Drinks",
+                name: "Agua Mineral (350ML)",
+                price: 1.00,
+                description: "Agua mineral fría de 350ml.",
+                image: "img/agua.jpg",
+                type: "direct",
+                allowNote: false,
+                buttonLabel: "Agregar"
+            }
+        ];
+
+        // Estado de la aplicación
+        let activeCategory = "Todos";
+        let cart = [];
+        let deliveryType = "pickup";
+        let paymentMethod = "Pago Móvil (Bs)";
+        let currentModalItem = null;
+        let selectedSodaFlavor = SODA_FLAVORS[0];
+
+        // ============================
+        // UTILIDADES
+        // ============================
+        function formatUSD(amount) {
+            return "$" + amount.toFixed(2);
+        }
+
+        function formatBs(usdAmount) {
+            const bs = usdAmount * currentBcvRate;
+            return "Bs. " + bs.toLocaleString("es-VE", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = msg;
+            toast.classList.remove("hidden");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 2200);
+        }
+
+        function buildWhatsAppUrl(text = "") {
+            const base = "https://api.whatsapp.com/send";
+            const params = new URLSearchParams({ phone: PHONE });
+            if (text) params.set("text", text);
+            return `${base}?${params.toString()}`;
+        }
+
+        function openWhatsAppChat() {
+            window.open(buildWhatsAppUrl("Hola El Point — Fast Food, quiero hacer una consulta."), "_blank", "noopener,noreferrer");
+        }
+
+        // ============================
+        // TASA BCV (SOLO LECTURA)
+        // ============================
+        async function fetchBcvRate() {
+            const display = document.getElementById("bcv-rate-display");
+            try {
+                const res = await fetch("https://ve.dolarapi.com/v1/dolares/oficial", { cache: "no-store" });
+                if (!res.ok) throw new Error("API error");
+                const data = await res.json();
+                const rate = Number(data?.promedio);
+                if (!isNaN(rate) && rate > 0) {
+                    currentBcvRate = rate;
+                }
+            } catch (e) {
+                currentBcvRate = TASA_BCV_FALLBACK;
+            }
+            display.textContent = "Bs. " + currentBcvRate.toLocaleString("es-VE", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            renderMenu();
+            updateCartUI();
+        }
+
+        function updateOpenStatus() {
+            const now = new Date();
+            const hour = now.getHours();
+            const isOpen = (hour >= 17 || hour < 1);
+            const badge = document.getElementById("status-badge");
+            const dot = document.getElementById("status-dot");
+            const text = document.getElementById("status-text");
+
+            if (isOpen) {
+                badge.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse";
+                text.textContent = "Abierto";
+            } else {
+                badge.className = "inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30";
+                dot.className = "w-1.5 h-1.5 rounded-full bg-rose-400";
+                text.textContent = "Cerrado";
+            }
+        }
+
+        // ============================
+        // RENDER DEL MENÚ
+        // ============================
+        function renderMenu() {
+            const container = document.getElementById("menu-container");
+            const filtered = activeCategory === "Todos"
+                ? MENU_ITEMS
+                : MENU_ITEMS.filter(item => item.category === activeCategory);
+
+            container.innerHTML = filtered.map(item => `
+                <article class="glass-card rounded-2xl overflow-hidden flex flex-col transition">
+                    <!-- Espacio aspect-[16/10] object-cover para img/ -->
+                    <div class="relative aspect-[16/10] w-full bg-[#090e1a] overflow-hidden border-b border-blue-500/15">
+                        <img
+                            src="${item.image}"
+                            alt="${item.name}"
+                            class="w-full h-full object-cover"
+                            onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        >
+                        <div class="hidden absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#0b1224] via-[#070b14] to-[#0d1936] p-3 text-center">
+                            <span class="text-xs font-mono text-blue-300/90 bg-blue-500/10 border border-blue-500/25 px-3 py-1.5 rounded-full">${item.image}</span>
+                        </div>
+                        <span class="absolute top-2.5 right-2.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-blue-500/30 text-blue-200">
+                            ${item.category}
+                        </span>
+                    </div>
+
+                    <!-- Información -->
+                    <div class="p-4 flex flex-col flex-1">
+                        <div class="flex items-start justify-between gap-2">
+                            <h2 class="text-base font-extrabold text-white leading-snug">${item.name}</h2>
+                            <div class="text-right shrink-0">
+                                <p class="text-base font-black text-blue-400 leading-tight">${formatUSD(item.price)}</p>
+                                <p class="text-[11px] font-semibold text-slate-400 leading-tight mt-0.5">${formatBs(item.price)}</p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs text-slate-300/90 mt-2 leading-relaxed flex-1">
+                            ${item.description}
+                        </p>
+
+                        <button
+                            type="button"
+                            onclick="handleItemAction('${item.id}')"
+                            class="mt-4 w-full neon-btn text-white text-xs sm:text-sm font-bold py-2.5 px-4 rounded-xl transition active:scale-[0.98]"
+                        >
+                            ${item.buttonLabel}
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        // Filtros
+        document.querySelectorAll(".filter-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                activeCategory = btn.dataset.category;
+                document.querySelectorAll(".filter-btn").forEach(b => {
+                    if (b.dataset.category === activeCategory) {
+                        b.className = "filter-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-blue-400 bg-blue-600/25 text-white shadow-sm shadow-blue-900/50";
+                    } else {
+                        b.className = "filter-btn shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition border border-blue-500/20 bg-slate-900/60 text-slate-300 hover:text-white hover:border-blue-500/40";
+                    }
+                });
+                renderMenu();
+            });
+        });
+
+        // ============================
+        // MODAL DE PERSONALIZACIÓN
+        // ============================
+        function handleItemAction(itemId) {
+            const item = MENU_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (item.type === "direct") {
+                addToCart({
+                    itemId: item.id,
+                    name: item.name,
+                    price: item.price,
+                    details: ""
+                });
+                return;
+            }
+
+            openCustomModal(item);
+        }
+
+        function openCustomModal(item) {
+            currentModalItem = item;
+            selectedSodaFlavor = SODA_FLAVORS[0];
+
+            const title = document.getElementById("modal-title");
+            const subtitle = document.getElementById("modal-subtitle");
+            const body = document.getElementById("modal-body");
+            const addBtn = document.getElementById("modal-add-btn");
+
+            subtitle.textContent = item.type === "flavor-only" ? "Elige tu sabor" : "Personaliza tu orden";
+            title.textContent = `${item.name} — ${formatUSD(item.price)}`;
+            addBtn.textContent = `Agregar ${item.name} · ${formatUSD(item.price)}`;
+
+            let html = "";
+
+            // Selector de sabor de refresco (solo Kolita y Negro)
+            if (item.hasSoda) {
+                html += `
+                    <div>
+                        <p class="text-xs font-extrabold uppercase tracking-wider text-blue-400 mb-2.5">Sabor del refresco</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            ${SODA_FLAVORS.map((flavor, idx) => `
+                                <button
+                                    type="button"
+                                    onclick="selectSodaFlavor('${flavor}')"
+                                    data-flavor="${flavor}"
+                                    class="soda-flavor-btn py-3 px-4 rounded-xl border text-sm font-bold transition ${
+                                        idx === 0
+                                            ? "border-blue-400 bg-blue-600/25 text-white"
+                                            : "border-slate-700 bg-slate-900/70 text-slate-300"
+                                    }"
+                                >
+                                    ${flavor}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Personalización individual
+            if (item.type === "custom-single") {
+                html += `
+                    <div>
+                        <p class="text-xs text-slate-300 mb-2.5">Desmarca los ingredientes que <strong class="text-white">NO</strong> deseas:</p>
+                        <div class="space-y-2">
+                            ${item.ingredients.map(ing => `
+                                <label class="block cursor-pointer select-none">
+                                    <input type="checkbox" class="custom-checkbox hidden unit-0-ing" value="${ing}" checked>
+                                    <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-700 bg-slate-900/70 transition">
+                                        <div class="flex items-center gap-3">
+                                            <span class="check-icon w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center text-xs font-bold transition">✓</span>
+                                            <span class="text-sm font-semibold text-white">${ing}</span>
+                                        </div>
+                                        <span class="text-[11px] font-medium text-blue-300/80">Incluido</span>
+                                    </div>
+                                </label>
+                            `).join("")}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Personalización independiente para combos de 2 unidades
+            if (item.type === "custom-combo") {
+                for (let u = 1; u <= item.unitCount; u++) {
+                    html += `
+                        <div class="rounded-2xl border border-blue-500/20 bg-slate-900/40 p-3.5">
+                            <p class="text-xs font-extrabold uppercase tracking-wider text-white mb-2.5">${item.unitLabel} ${u}</p>
+                            <div class="space-y-2">
+                                ${item.ingredients.map(ing => `
+                                    <label class="block cursor-pointer select-none">
+                                        <input type="checkbox" class="custom-checkbox hidden unit-${u}-ing" value="${ing}" checked>
+                                        <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/80 transition">
+                                            <div class="flex items-center gap-2.5">
+                                                <span class="check-icon w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center text-xs font-bold transition">✓</span>
+                                                <span class="text-xs font-semibold text-white">${ing}</span>
+                                            </div>
+                                            <span class="text-[10px] font-medium text-blue-300/80">Incluido</span>
+                                        </div>
+                                    </label>
+                                `).join("")}
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            // Nota opcional (solo Food y Promos)
+            if (item.allowNote) {
+                html += `
+                    <div>
+                        <label for="item-custom-note" class="block text-xs font-semibold text-slate-300 mb-1.5">Nota opcional para este producto</label>
+                        <input
+                            id="item-custom-note"
+                            type="text"
+                            placeholder="Ej: bien cocida, sin salsas..."
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 focus:border-blue-500 focus:outline-none text-sm text-white placeholder-slate-500"
+                        >
+                    </div>
+                `;
+            }
+
+            body.innerHTML = html;
+            document.getElementById("custom-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function selectSodaFlavor(flavor) {
+            selectedSodaFlavor = flavor;
+            document.querySelectorAll(".soda-flavor-btn").forEach(btn => {
+                if (btn.dataset.flavor === flavor) {
+                    btn.className = "soda-flavor-btn py-3 px-4 rounded-xl border text-sm font-bold transition border-blue-400 bg-blue-600/25 text-white";
+                } else {
+                    btn.className = "soda-flavor-btn py-3 px-4 rounded-xl border text-sm font-bold transition border-slate-700 bg-slate-900/70 text-slate-300";
+                }
+            });
+        }
+
+        function closeCustomModal() {
+            document.getElementById("custom-modal").classList.add("hidden");
+            document.body.style.overflow = "";
+            currentModalItem = null;
+        }
+
+        function confirmCustomAdd() {
+            if (!currentModalItem) return;
+            const item = currentModalItem;
+            const parts = [];
+
+            if (item.type === "custom-single") {
+                const unchecked = Array.from(document.querySelectorAll(".unit-0-ing"))
+                    .filter(cb => !cb.checked)
+                    .map(cb => cb.value);
+                parts.push(unchecked.length > 0 ? "Sin " + unchecked.join(", ") : "Completa");
+            }
+
+            if (item.type === "custom-combo") {
+                for (let u = 1; u <= item.unitCount; u++) {
+                    const unchecked = Array.from(document.querySelectorAll(`.unit-${u}-ing`))
+                        .filter(cb => !cb.checked)
+                        .map(cb => cb.value);
+                    parts.push(unchecked.length > 0
+                        ? `${item.unitLabel} ${u}: Sin ${unchecked.join(", ")}`
+                        : `${item.unitLabel} ${u}: Completa`
+                    );
+                }
+            }
+
+            if (item.hasSoda) {
+                parts.push(item.type === "flavor-only" ? `Sabor: ${selectedSodaFlavor}` : `Refresco: ${selectedSodaFlavor}`);
+            }
+
+            if (item.allowNote) {
+                const noteEl = document.getElementById("item-custom-note");
+                const note = noteEl ? noteEl.value.trim() : "";
+                if (note) parts.push(`Nota: ${note}`);
+            }
+
+            addToCart({
+                itemId: item.id,
+                name: item.name,
+                price: item.price,
+                details: parts.join(" | ")
+            });
+
+            closeCustomModal();
+        }
+
+        // ============================
+        // CARRITO & CHECKOUT
+        // ============================
+        function addToCart(entry) {
+            const key = `${entry.itemId}__${entry.details}`;
+            const existing = cart.find(c => c.key === key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key,
+                    itemId: entry.itemId,
+                    name: entry.name,
+                    price: entry.price,
+                    details: entry.details,
+                    qty: 1
+                });
+            }
+            updateCartUI();
+            showToast(`${entry.name} agregado`);
+        }
+
+        function changeQty(key, delta) {
+            const idx = cart.findIndex(c => c.key === key);
+            if (idx === -1) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) {
+                cart.splice(idx, 1);
+            }
+            updateCartUI();
+            if (cart.length === 0) {
+                closeCartModal();
+            }
+        }
+
+        function setDeliveryType(type) {
+            deliveryType = type;
+            const pickupBtn = document.getElementById("delivery-pickup-btn");
+            const homeBtn = document.getElementById("delivery-home-btn");
+            const addrWrap = document.getElementById("address-wrapper");
+
+            if (type === "pickup") {
+                pickupBtn.className = "p-3 rounded-2xl border text-left transition border-blue-500 bg-blue-600/20 text-white";
+                homeBtn.className = "p-3 rounded-2xl border text-left transition border-slate-700 bg-slate-900/70 text-slate-300";
+                addrWrap.classList.add("hidden");
+            } else {
+                homeBtn.className = "p-3 rounded-2xl border text-left transition border-blue-500 bg-blue-600/20 text-white";
+                pickupBtn.className = "p-3 rounded-2xl border text-left transition border-slate-700 bg-slate-900/70 text-slate-300";
+                addrWrap.classList.remove("hidden");
+            }
+            updateCartUI();
+        }
+
+        function setPaymentMethod(method) {
+            paymentMethod = method;
+            document.querySelectorAll(".payment-btn").forEach(btn => {
+                if (btn.dataset.payment === method) {
+                    btn.className = "payment-btn w-full p-3 rounded-xl border text-left text-xs font-bold transition border-blue-500 bg-blue-600/20 text-white";
+                } else {
+                    btn.className = "payment-btn w-full p-3 rounded-xl border text-left text-xs font-bold transition border-slate-700 bg-slate-900/70 text-slate-300";
+                }
+            });
+        }
+
+        function getTotals() {
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const delivery = deliveryType === "delivery" && cart.length > 0 ? DELIVERY_FEE : 0;
+            const totalUsd = subtotal + delivery;
+            return { subtotal, delivery, totalUsd };
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((sum, item) => sum + item.qty, 0);
+            const { subtotal, delivery, totalUsd } = getTotals();
+
+            const bar = document.getElementById("cart-bar");
+            if (count > 0) {
+                bar.classList.remove("hidden");
+            } else {
+                bar.classList.add("hidden");
+            }
+
+            document.getElementById("cart-count-badge").textContent = count;
+            document.getElementById("cart-bar-usd").textContent = formatUSD(totalUsd);
+            document.getElementById("cart-bar-bs").textContent = formatBs(totalUsd);
+
+            // Render de líneas del carrito (SOLO subtotal directo, sin "c/u")
+            const container = document.getElementById("cart-items-container");
+            if (cart.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">Tu carrito está vacío.</p>`;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="rounded-2xl bg-slate-900/80 border border-blue-500/20 p-3.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-bold text-white leading-snug">${item.name}</p>
+                            ${item.details ? `<p class="text-[11px] text-amber-300/95 leading-snug mt-1">${item.details}</p>` : ""}
+                            <p class="text-xs font-extrabold text-blue-400 mt-1.5">${formatUSD(item.price * item.qty)}</p>
+                        </div>
+                        <div class="flex items-center gap-2 bg-[#070b14] border border-blue-500/30 rounded-xl p-1 shrink-0">
+                            <button
+                                type="button"
+                                onclick="changeQty('${item.key.replace(/'/g, "\\'")}', -1)"
+                                class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center"
+                                aria-label="Disminuir"
+                            >−</button>
+                            <span class="w-5 text-center text-xs font-black text-white">${item.qty}</span>
+                            <button
+                                type="button"
+                                onclick="changeQty('${item.key.replace(/'/g, "\\'")}', 1)"
+                                class="w-7 h-7 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center justify-center"
+                                aria-label="Aumentar"
+                            >+</button>
+                        </div>
+                    </div>
+                `).join("");
+            }
+
+            document.getElementById("summary-subtotal").textContent = formatUSD(subtotal);
+            document.getElementById("summary-delivery").textContent = formatUSD(delivery);
+            document.getElementById("summary-total-usd").textContent = formatUSD(totalUsd);
+            document.getElementById("summary-total-bs").textContent = formatBs(totalUsd);
+        }
+
+        function openCartModal() {
+            if (cart.length === 0) return;
+            updateCartUI();
+            document.getElementById("cart-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeCartModal() {
+            document.getElementById("cart-modal").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function sendOrderViaWhatsApp() {
+            if (cart.length === 0) return;
+
+            const name = document.getElementById("customer-name").value.trim() || "No indicado";
+            const phone = document.getElementById("customer-phone").value.trim() || "No indicado";
+            const address = document.getElementById("customer-address").value.trim();
+            const notes = document.getElementById("order-notes").value.trim();
+            const { subtotal, delivery, totalUsd } = getTotals();
+
+            const lines = [];
+            lines.push("🍔 *NUEVO PEDIDO — EL POINT FAST FOOD*");
+            lines.push("━━━━━━━━━━━━━━━━━━");
+            lines.push("");
+            lines.push("*Productos:*");
+            cart.forEach(item => {
+                lines.push(`• ${item.qty}x ${item.name} — ${formatUSD(item.price * item.qty)}`);
+                if (item.details) {
+                    lines.push(`   _${item.details}_`);
+                }
+            });
+            lines.push("");
+            lines.push("━━━━━━━━━━━━━━━━━━");
+            lines.push(`*Subtotal:* ${formatUSD(subtotal)}`);
+            lines.push(`*Entrega:* ${deliveryType === "delivery" ? `Delivery (${formatUSD(delivery)})` : "Retiro en local ($0.00)"}`);
+            if (deliveryType === "delivery" && address) {
+                lines.push(`*Dirección:* ${address}`);
+            }
+            lines.push(`*Total USD:* ${formatUSD(totalUsd)}`);
+            lines.push(`*Total Bs (Tasa BCV ${currentBcvRate.toFixed(2)}):* ${formatBs(totalUsd)}`);
+            lines.push(`*Método de pago:* ${paymentMethod}`);
+            lines.push("");
+            lines.push(`*Cliente:* ${name}`);
+            lines.push(`*Teléfono:* ${phone}`);
+            if (notes) {
+                lines.push(`*Notas:* ${notes}`);
+            }
+
+            const message = lines.join("\n");
+            const url = buildWhatsAppUrl(message);
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        // Inicialización
+        window.addEventListener("DOMContentLoaded", () => {
+            updateOpenStatus();
+            renderMenu();
+            fetchBcvRate();
+        });
+    </script>
+</body>
+</html>
