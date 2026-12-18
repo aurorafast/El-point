@@ -1092,5 +1092,160 @@
             fetchBcvRate();
         });
     </script>
+    <!-- === MODO DEMO: PIN + MARCA DE AGUA NFCtap === -->
+<style>
+  #nfctap-lock-screen {
+    position: fixed;
+    inset: 0;
+    background: #0a0a0f;
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: sans-serif;
+    color: #fff;
+    text-align: center;
+  }
+  .nfctap-lock-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 140, 255, 0.45);
+    border-radius: 18px;
+    padding: 28px 22px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 0 28px rgba(0, 71, 255, 0.3);
+  }
+  .nfctap-lock-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 6px; }
+  .nfctap-lock-sub { font-size: 0.85rem; color: #b0b8c8; margin-bottom: 18px; }
+  #nfctap-pin-input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.4rem;
+    text-align: center;
+    letter-spacing: 8px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  #nfctap-pin-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #0047ff, #00e5a0);
+    color: #000;
+    font-weight: 800;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  #nfctap-pin-error {
+    color: #ff5c5c;
+    font-size: 0.82rem;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+  .nfctap-demo-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    opacity: 0.22;
+  }
+  .nfctap-demo-text {
+    font-family: sans-serif;
+    font-weight: 900;
+    font-size: 1.7rem;
+    letter-spacing: 5px;
+    color: #ffffff;
+    transform: rotate(-30deg);
+    white-space: nowrap;
+    text-transform: uppercase;
+    user-select: none;
+  }
+  .nfctap-demo-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(90deg, #0047ff, #00e5a0);
+    color: #000;
+    font-family: sans-serif;
+    font-weight: 800;
+    font-size: 0.78rem;
+    text-align: center;
+    padding: 6px 10px;
+    z-index: 10000;
+    letter-spacing: 1px;
+  }
+</style>
+<script>
+  const MODO_DEMO = true;     // Cambia a false cuando ya te hayan pagado
+  const PIN_ACCESO = "2026";  // Puedes cambiar el PIN aquí
+
+  if (MODO_DEMO) {
+    const banner = document.createElement("div");
+    banner.className = "nfctap-demo-banner";
+    banner.textContent = "VISTA PREVIA • DISEÑO PROTEGIDO POR NFCtap";
+    document.body.appendChild(banner);
+    document.body.style.paddingTop = "30px";
+
+    const overlay = document.createElement("div");
+    overlay.className = "nfctap-demo-overlay";
+    for (let i = 0; i < 6; i++) {
+      const t = document.createElement("div");
+      t.className = "nfctap-demo-text";
+      t.textContent = "DEMO • NFCtap • NO USAR";
+      overlay.appendChild(t);
+    }
+    document.body.appendChild(overlay);
+
+    if (sessionStorage.getItem("nfctap_demo_ok") !== "1") {
+      document.body.style.overflow = "hidden";
+      const lock = document.createElement("div");
+      lock.id = "nfctap-lock-screen";
+      lock.innerHTML = `
+        <div class="nfctap-lock-card">
+          <div class="nfctap-lock-title">Vista Previa Privada</div>
+          <div class="nfctap-lock-sub">Ingresa el PIN de demostración de NFCtap para ver el menú</div>
+          <input id="nfctap-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+          <button id="nfctap-pin-btn">Desbloquear Demo</button>
+          <div id="nfctap-pin-error"></div>
+        </div>
+      `;
+      document.body.appendChild(lock);
+
+      const input = document.getElementById("nfctap-pin-input");
+      const btn = document.getElementById("nfctap-pin-btn");
+      const err = document.getElementById("nfctap-pin-error");
+
+      function verificarPin() {
+        if (input.value.trim() === PIN_ACCESO) {
+          sessionStorage.setItem("nfctap_demo_ok", "1");
+          lock.remove();
+          document.body.style.overflow = "";
+        } else {
+          err.textContent = "PIN incorrecto. Intenta de nuevo.";
+          input.value = "";
+          input.focus();
+        }
+      }
+
+      btn.addEventListener("click", verificarPin);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") verificarPin();
+      });
+    }
+  }
+</script>
 </body>
 </html>
