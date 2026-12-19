@@ -9,8 +9,9 @@
     <!-- Vista previa para WhatsApp / Instagram (Open Graph) -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="El Point — Fast Food">
-    <meta property="og:description" content="Pide directo desde nuestro menú digital. Perros, hamburguesas, pepitos, promos y bebidas. Horario: 5:30 PM – 12:00 AM.">
+    <meta property="og:description" content="Pide directo desde nuestro menú digital. Horario: 5:30 PM – 12:00 AM.">
     <meta property="og:image" content="https://aurorafast.github.io/El-point/img/logo.jpg">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:url" content="https://aurorafast.github.io/El-point/">
 
     <!-- Tailwind CSS -->
@@ -456,7 +457,10 @@
         const SODA_FLAVORS = ["Kolita", "Negro"];
         const PROTEIN_OPTIONS = ["Carne", "Pollo"];
 
-        // Menú ordenado: Perro Caliente -> Cheese Burguer -> Pepitos -> Promos -> Drinks (sin imagen)
+        // Menú ordenado exactamente:
+        // 1) Perro Caliente -> 2) Cheese Burguer -> 3) Pepito Tradicional -> 4) Pepito Mixto
+        // 5) 2 Hamburguesas Cheese Burguer -> 6) 2 Pepitos Tradicionales
+        // 7) Coca-Cola 1.5LT (sin imagen) -> 8) Glup 1LT (sin imagen) -> 9) Agua Mineral 350ML (sin imagen)
         const MENU_ITEMS = [
             // Food: Perros
             {
