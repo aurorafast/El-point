@@ -1178,5 +1178,157 @@
             fetchBcvRate();
         });
     </script>
+    <!-- === MODO DEMO: CLAVE + MARCA DE AGUA SUTIL NFCtap === -->
+<style>
+  /* Pantalla de bloqueo con clave */
+  #nfctap-lock-screen {
+    position: fixed;
+    inset: 0;
+    background: rgba(7, 9, 14, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: 100000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: 'Inter', sans-serif;
+    color: #f8fafc;
+    text-align: center;
+  }
+  .nfctap-lock-card {
+    background: rgba(12, 18, 32, 0.9);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 22px;
+    padding: 28px 22px;
+    width: 100%;
+    max-width: 320px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+  }
+  .nfctap-lock-title {
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .nfctap-lock-sub {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    margin-bottom: 18px;
+  }
+  #nfctap-pin-input {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.35rem;
+    text-align: center;
+    letter-spacing: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    background: rgba(7, 11, 20, 0.9);
+    color: #ffffff;
+    outline: none;
+    margin-bottom: 12px;
+  }
+  #nfctap-pin-input:focus {
+    border-color: #3b82f6;
+  }
+  #nfctap-pin-btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(37, 99, 235, 0.45);
+  }
+  #nfctap-pin-error {
+    color: #fb7185;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    min-height: 18px;
+  }
+
+  /* Marca de agua diagonal SUTIL */
+  .nfctap-demo-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    opacity: 0.07;
+  }
+  .nfctap-demo-text {
+    font-family: 'Inter', sans-serif;
+    font-weight: 900;
+    font-size: 2rem;
+    letter-spacing: 8px;
+    color: #ffffff;
+    transform: rotate(-28deg);
+    white-space: nowrap;
+    text-transform: uppercase;
+    user-select: none;
+  }
+</style>
+
+<script>
+  const MODO_DEMO = true;     // Cambia a false cuando te paguen
+  const PIN_ACCESO = "1911";  // Clave de acceso
+
+  if (MODO_DEMO) {
+    const overlay = document.createElement("div");
+    overlay.className = "nfctap-demo-overlay";
+    for (let i = 0; i < 6; i++) {
+      const t = document.createElement("div");
+      t.className = "nfctap-demo-text";
+      t.textContent = "NFCtap  •  DEMO";
+      overlay.appendChild(t);
+    }
+    document.body.appendChild(overlay);
+
+    if (sessionStorage.getItem("nfctap_demo_ok") !== "1") {
+      document.body.style.overflow = "hidden";
+      const lock = document.createElement("div");
+      lock.id = "nfctap-lock-screen";
+      lock.innerHTML = `
+        <div class="nfctap-lock-card">
+          <div class="nfctap-lock-title">Vista Previa Privada</div>
+          <div class="nfctap-lock-sub">Ingresa la clave de acceso para ver el menú</div>
+          <input id="nfctap-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+          <button id="nfctap-pin-btn">Entrar</button>
+          <div id="nfctap-pin-error"></div>
+        </div>
+      `;
+      document.body.appendChild(lock);
+
+      const input = document.getElementById("nfctap-pin-input");
+      const btn = document.getElementById("nfctap-pin-btn");
+      const err = document.getElementById("nfctap-pin-error");
+
+      function verificarPin() {
+        if (input.value.trim() === PIN_ACCESO) {
+          sessionStorage.setItem("nfctap_demo_ok", "1");
+          lock.remove();
+          document.body.style.overflow = "";
+        } else {
+          err.textContent = "Clave incorrecta.";
+          input.value = "";
+          input.focus();
+        }
+      }
+
+      btn.addEventListener("click", verificarPin);
+      input.addEventListener("keydown", e => {
+        if (e.key === "Enter") verificarPin();
+      });
+    }
+  }
+</script>
 </body>
 </html>
