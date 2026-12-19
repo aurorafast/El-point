@@ -6,11 +6,12 @@
     <title>El Point — Fast Food</title>
     <meta name="description" content="Menú digital y pedidos de El Point — Fast Food (@elpoint_fastfood.ve).">
 
-    <!-- Open Graph para vista previa en WhatsApp / Instagram -->
-    <meta property="og:title" content="El Point — Fast Food | Menú Digital">
-    <meta property="og:description" content="Pide directo por WhatsApp: perros, hamburguesas, pepitos, promos y bebidas. Tasa BCV en vivo.">
-    <meta property="og:image" content="img/logo.jpg">
+    <!-- Vista previa para WhatsApp / Instagram (Open Graph) -->
     <meta property="og:type" content="website">
+    <meta property="og:title" content="El Point — Fast Food">
+    <meta property="og:description" content="Pide directo desde nuestro menú digital. Perros, hamburguesas, pepitos, promos y bebidas. Horario: 5:30 PM – 12:00 AM.">
+    <meta property="og:image" content="https://aurorafast.github.io/El-point/img/logo.jpg">
+    <meta property="og:url" content="https://aurorafast.github.io/El-point/">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -158,8 +159,8 @@
                             </span>
 
                             <!-- Horario visible -->
-                            <span class="inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/90 text-slate-300 border border-slate-700/80">
-                                5:00 PM – 1:00 AM
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-900/90 text-slate-300 border border-slate-700/80">
+                                5:30 PM – 12:00 AM
                             </span>
 
                             <!-- Badge Tasa BCV (Solo lectura / bloqueado) -->
@@ -648,10 +649,11 @@
             updateCartUI();
         }
 
+        // Horario exacto: 5:30 PM (1050 min) a 12:00 AM (1440 min)
         function updateOpenStatus() {
             const now = new Date();
-            const hour = now.getHours();
-            const isOpen = (hour >= 17 || hour < 1);
+            const totalMinutes = now.getHours() * 60 + now.getMinutes();
+            const isOpen = totalMinutes >= 1050 && totalMinutes < 1440;
             const badge = document.getElementById("status-badge");
             const dot = document.getElementById("status-dot");
             const text = document.getElementById("status-text");
